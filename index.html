@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alien Invasion – Gesture Hero</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛸</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" aria-label="Game"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud" hidden>
+    <div class="hud-left">
+      <div class="lvl" id="hLevel"></div>
+      <div class="hp"><i id="hHp"></i><span id="hHpN"></span></div>
+      <div class="row"><span id="hLives" class="lives"></span><span id="hBuff" class="buff"></span></div>
+      <div class="prog"><i id="hProg"></i><b>🛸</b></div>
+    </div>
+    <div class="hud-mid">
+      <div class="score" id="hScore">0</div>
+      <div class="stats"><span>👾 <b id="hKills">0</b></span><span>🪙 <b id="hCoins">0</b></span><span>⏱ <b id="hTime">0:00</b></span></div>
+      <div id="bossBar" hidden><div class="bname" id="bName"></div><div class="bbar"><i id="bHp"></i></div></div>
+    </div>
+    <div class="hud-right">
+      <button class="icon" data-act="pause" aria-label="Pause" title="Pause (Esc)">❚❚</button>
+      <div class="cam" id="hCam"><canvas id="camHud" width="224" height="224"></canvas>
+        <div class="g"><span id="hG">—</span><b id="hC">0%</b></div><div class="cbar"><i id="hCb"></i><u id="hThr"></u></div></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="banner"></div>
+
+  <!-- ===== MAIN MENU ===== -->
+  <section class="screen menu" id="s-menu">
+    <h1 class="title"><span>ALIEN</span><span>INVASION</span></h1>
+    <p class="sub">GESTURE HERO</p>
+    <nav class="stack">
+      <button class="btn primary" data-act="play">PLAY GAME</button>
+      <button class="btn" data-act="how">HOW TO PLAY</button>
+      <button class="btn" data-act="levels">LEVEL SELECT</button>
+      <button class="btn" data-act="camera">CAMERA TEST &amp; SETTINGS</button>
+      <button class="btn" data-act="sound" data-sound></button>
+    </nav>
+    <p class="best">BEST SCORE <b id="best">0</b></p>
+  </section>
+
+  <section class="screen dim" id="s-how" hidden>
+    <div class="panel wide"><h2>HOW TO PLAY</h2>
+      <div class="cards">
+        <div class="card blue"><em>✊</em><h3>ROCK</h3><b>SHOOT</b><p>Hold to keep firing. Your hero aims at the nearest alien.</p></div>
+        <div class="card green"><em>✌️</em><h3>SCISSORS</h3><b>JUMP</b><p>One jump per gesture. Jump while running to leap forward.</p></div>
+        <div class="card purple"><em>✋</em><h3>PAPER</h3><b>RUN</b><p>Hold to run toward the alien ship. In boss fights, get closer for more damage.</p></div>
+        <div class="card grey"><em>🙂</em><h3>NORMAL</h3><b>STAND</b><p>No hand sign: the hero stops and waits.</p></div>
+      </div>
+      <ul class="tips"><li>At a pit edge your hero teeters for a moment. Switch to ✌ to leap across.</li><li>In an <b>AMBUSH</b>, an energy wall blocks the way until every alien is destroyed.</li><li>Boss beams glow before they fire: ✋ out of a column, ✌ over a floor sweep or shockwave.</li><li>In menus after the game starts: ✌ moves to the next button, hold ✊ to select.</li></ul>
+      <button class="btn" data-act="menu">BACK</button></div>
+  </section>
+
+  <section class="screen dim" id="s-levels" hidden>
+    <div class="panel wide"><h2>SELECT LEVEL</h2><div class="lv" id="lvList"></div><button class="btn" data-act="menu">BACK</button></div>
+  </section>
+
+  <!-- ===== CAMERA TEST + SETTINGS ===== -->
+  <section class="screen dim" id="s-camera" hidden data-gnav>
+    <div class="panel wide"><h2 id="camTitle">CAMERA &amp; MODEL TEST</h2>
+      <div class="camgrid">
+        <div class="camcol"><div class="bigcam"><canvas id="camTest" width="224" height="224"></canvas><div class="camload" id="camLoad"></div></div>
+          <div class="status" id="camStatus"></div></div>
+        <div class="camcol grow">
+          <div id="bars"></div>
+          <p class="try">Try each gesture: <span data-try="rock">✊ ROCK</span><span data-try="scissors">✌ SCISSORS</span><span data-try="paper">✋ PAPER</span></p>
+          <label>Required confidence <b id="vConf"></b><input type="range" id="sConf" min="0.5" max="0.95" step="0.05"></label>
+          <label>Gesture sensitivity <b id="vSens"></b><input type="range" id="sSens" min="1" max="5" step="1"></label>
+          <div class="two"><label>Music <input type="range" id="sMusic" min="0" max="1" step="0.1"></label><label>Effects <input type="range" id="sSfx" min="0" max="1" step="0.1"></label></div>
+        </div>
+      </div>
+      <div class="btns"><button class="btn primary" data-act="begin" id="btnBegin">START MISSION</button><button class="btn" data-act="retry" id="btnRetry">RETRY CAMERA</button><button class="btn" data-act="sound" data-sound></button><button class="btn" data-act="camback">BACK</button></div>
+      <p class="gnav" id="camHint"></p>
+    </div>
+  </section>
+
+  <section class="screen dim" id="s-pause" hidden data-gnav>
+    <div class="panel"><h2>PAUSED</h2><p class="msg" id="pauseMsg"></p>
+      <nav class="stack"><button class="btn primary" data-act="resume">RESUME</button><button class="btn" data-act="restart">RESTART LEVEL</button><button class="btn" data-act="settings">SETTINGS</button><button class="btn" data-act="sound" data-sound></button><button class="btn" data-act="menu">MAIN MENU</button></nav>
+      <p class="gnav">✌ next button · hold ✊ to select</p></div>
+  </section>
+
+  <section class="screen dim" id="s-over" hidden data-gnav>
+    <div class="panel"><h2 class="red">GAME OVER</h2><p class="msg" id="overMsg"></p><div class="final"><small>FINAL SCORE</small><b id="overScore"></b></div>
+      <nav class="stack"><button class="btn primary" data-act="continue" id="btnContinue">CONTINUE</button><button class="btn" data-act="restart">RESTART LEVEL</button><button class="btn" data-act="menu">RETURN TO MENU</button></nav>
+      <p class="gnav">✌ next button · hold ✊ to select</p></div>
+  </section>
+
+  <section class="screen dim" id="s-complete" hidden data-gnav>
+    <div class="panel"><h2 class="green">LEVEL COMPLETED</h2><p class="msg" id="compMsg"></p><div class="stars" id="compStars"></div><table id="tally"></table>
+      <nav class="stack"><button class="btn primary" data-act="next">NEXT LEVEL</button><button class="btn" data-act="restart">REPLAY LEVEL</button><button class="btn" data-act="menu">MAIN MENU</button></nav>
+      <p class="gnav">✌ next button · hold ✊ to select</p></div>
+  </section>
+
+  <section class="screen victory" id="s-victory" hidden data-gnav>
+    <h1 class="title win"><span>EARTH SAVED!</span></h1><p class="sub">The mothership is destroyed. Humanity is free.</p>
+    <div class="vstats"><div><small>FINAL SCORE</small><b id="vScore"></b></div><div><small>ALIENS DESTROYED</small><b id="vKills"></b></div><div><small>LEVELS COMPLETED</small><b id="vLevels"></b></div></div>
+    <div class="btns"><button class="btn primary" data-act="again">PLAY AGAIN</button><button class="btn" data-act="menu">MAIN MENU</button></div><p class="gnav">✌ next button · hold ✊ to select</p>
+  </section>
+
+  <div id="fade"></div>
+</main>
+<noscript>This game needs JavaScript.</noscript>
+<script src="config.js"></script>
+<script src="collision.js"></script>
+<script src="effects.js"></script>
+<script src="audio.js"></script>
+<script src="gesture.js"></script>
+<script src="projectiles.js"></script>
+<script src="player.js"></script>
+<script src="enemies.js"></script>
+<script src="levels.js"></script>
+<script src="boss.js"></script>
+<script src="background.js"></script>
+<script src="ui.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
